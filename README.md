@@ -13,10 +13,6 @@ tap ikonnya -> suaranya bunyi (loop 3x). Fitur ini tersedia mulai
 WhatsApp Beta Android 2.26.47.1; di WA versi lama stiker tampil tanpa suara.
 Durasi diatur di `config.js` (`soundAnimatedMaxSeconds`).
 
-Bot ini mengirimnya pakai fork **@pontalabs/baileys** (`audioSticker`),
-karena Baileys resmi belum support format ini. Fork = kode pihak ketiga,
-ada script saat install — pakai nomor kedua khusus bot, jangan nomor utama.
-
 Mode:
 1. **`#sticker` dari video** — video -> WebP animasi (crop full 512x512)
    + audio asli video -> OGG Opus, dikirim sebagai satu `audioSticker`.
@@ -77,8 +73,8 @@ nama pembuat asli (Pakaw).
 
 ## Catatan penting
 
-- Pakai **nomor kedua / nomor khusus bot**, jangan nomor utama. Baileys itu library
-  unofficial — WhatsApp bisa membatasi / memblokir nomor yang dianggap bot/spam.
+- Pakai **nomor kedua / nomor khusus bot**, jangan nomor utama. Bot unofficial
+  berisiko dibatasi / diblokir WhatsApp kalau dianggap spam.
   Jangan spam, jangan kirim massal.
 - Video panjang/gede bakal ditolak WA sebagai stiker (batas ~1MB). Bot ini otomatis
   nurunin fps & kualitas kalau hasilnya kegedean.

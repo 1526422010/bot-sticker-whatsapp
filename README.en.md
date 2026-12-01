@@ -15,11 +15,6 @@ with WhatsApp Beta for Android 2.26.47.1; on older WhatsApp versions the
 sticker shows up without sound. Duration is configured in `config.js`
 (`soundAnimatedMaxSeconds`).
 
-This bot sends them using the **@pontalabs/baileys** fork (`audioSticker`),
-because the official Baileys does not support this format yet. A fork is
-third-party code with install scripts — use a secondary number dedicated to
-the bot, not your main number.
-
 Mode:
 1. **`#sticker` from a video** — video -> animated WebP (full crop 512x512)
    + the video's original audio -> OGG Opus, sent as one `audioSticker`.
@@ -80,8 +75,8 @@ original author's name (Pakaw) is credited.
 
 ## Important notes
 
-- Use a **secondary / bot-dedicated number**, not your main one. Baileys is an
-  unofficial library — WhatsApp may restrict / block numbers it considers bots/spam.
+- Use a **secondary / bot-dedicated number**, not your main one. Unofficial bots
+  risk being restricted / blocked by WhatsApp if considered spam.
   Don't spam, don't send bulk messages.
 - Long/large videos get rejected by WA as stickers (limit ~1MB). This bot
   automatically lowers fps & quality when the result is too big.

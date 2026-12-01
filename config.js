@@ -11,6 +11,7 @@ export const config = {
   // Pas stiker di-tap / dibuka, WhatsApp nampilin: "<packname> • <author>"
   packname: 'Pakaw Bot',
   author: 'Pakaw Bot', // publisher pack stiker - bisa diganti teks promo / link lo sendiri
+  pairingNumber: '', // isi nomor WA bot (format 628xxx, tanpa +) kalau mau pairing pakai KODE 8 digit, bukan QR. Kosongkan = pairing QR biasa
   prefix: '.',
   autoDetect: true, // true = tanpa perintah pun video langsung jadi Sound Sticker & foto jadi stiker. false = wajib pakai perintah
   maxVideoSeconds: 8,      // stiker WA animasi idealnya <= 8-10 detik

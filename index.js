@@ -2,7 +2,7 @@
 // (fitur audioSticker). Import pakai namespace biar aman kalau ada export yang beda nama.
 import * as Baileys from '@pontalabs/baileys';
 const makeWASocket = Baileys.default;
-const { useMultiFileAuthState, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion } = Baileys;
+const { useMultiFileAuthState, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion, fetchLatestWaWebVersion } = Baileys;
 import pino from 'pino';
 import qrcodeTerminal from 'qrcode-terminal';
 import QRCode from 'qrcode';
@@ -129,12 +129,36 @@ function getText(msg) {
 
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState('auth');
-  // Fork mungkin tidak mengeksport fetchLatestBaileysVersion - kalau tidak ada, pakai default-nya fork.
+  // Versi WA Web WAJIB dari sumber LIVE (fetchLatestWaWebVersion, langsung dari web.whatsapp.com).
+  // fetchLatestBaileysVersion ngambil dari repo & sering ketinggalan - WhatsApp nolak versi basi
+  // pakai kode 405 (kejadian 2026-12-01: repo masih 1043857760, live sudah 1056665813).
   let version;
-  try { version = fetchLatestBaileysVersion ? (await fetchLatestBaileysVersion()).version : undefined; } catch { version = undefined; }
+  try { const wa = fetchLatestWaWebVersion ? await fetchLatestWaWebVersion() : null; if (wa?.version) version = wa.version; } catch {}
+  if (!version) { try { version = fetchLatestBaileysVersion ? (await fetchLatestBaileysVersion()).version : undefined; } catch { version = undefined; } }
+  console.log('Versi WA Web dipakai:', version);
 
   const sock = makeWASocket({ version, auth: state, logger, browser: [config.botName, 'Chrome', '1.0.0'], agent: proxyAgent, fetchAgent: proxyAgent, connectTimeoutMs: 60000, qrTimeout: 120000 });
   sock.ev.on('creds.update', saveCreds);
+
+  // Pairing pakai KODE 8 digit (kalau config.pairingNumber diisi & belum pernah pairing).
+  // Jalan pintas kalau pairing QR ditolak (405) - pintunya beda dari QR.
+  // PENTING: timer ini WAJIB batal kalau koneksi keburu open - minta kode di atas session
+  // yang sudah jadi bikin server ngereset link-nya (kejadian 2026-12-01: open -> 503 -> 401).
+  let pairingTimer = null;
+  if (config.pairingNumber && !state.creds.registered) {
+    pairingTimer = setTimeout(async () => {
+      if (sock.user) return; // sudah open/pairing selesai - JANGAN minta kode lagi
+      try {
+        const num = String(config.pairingNumber).replace(/\D/g, '');
+        const code = await sock.requestPairingCode(num);
+        console.log('\n========================================');
+        console.log('KODE PAIRING:', code);
+        console.log('Masukin di HP nomor', num + ':');
+        console.log('WhatsApp > Perangkat Tertaut > Tautkan Perangkat > Tautkan dengan nomor telepon');
+        console.log('========================================\n');
+      } catch (e) { console.error('Gagal minta kode pairing:', e.message); }
+    }, 3500);
+  }
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     if (qr) {
@@ -162,8 +186,10 @@ async function start() {
       }
     }
     if (connection === 'close') {
-      const loggedOut = DisconnectReason ? lastDisconnect?.error?.output?.statusCode === DisconnectReason.loggedOut : false;
-      console.log('Koneksi putus.', loggedOut ? 'Logout - hapus folder auth/ lalu scan ulang.' : 'Reconnect 5 detik lagi...');
+      const code = lastDisconnect?.error?.output?.statusCode;
+      const loggedOut = DisconnectReason ? code === DisconnectReason.loggedOut : false;
+      console.log('Koneksi putus. Kode:', code, '|', lastDisconnect?.error?.message || '(tanpa pesan)');
+      console.log(loggedOut ? 'Logout - hapus folder auth/ lalu scan ulang.' : 'Reconnect 5 detik lagi...');
       if (!loggedOut) setTimeout(() => start().catch(console.error), 5000);
     }
   });
